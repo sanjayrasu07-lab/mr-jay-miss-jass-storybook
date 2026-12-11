@@ -21,6 +21,6 @@ Then visit `http://localhost:8000`.
 - Three supplied videos in `videos/`.
 - Two optional, gently brightened copies in `images/enhanced/` (`pdf-002.jpg` and `pdf-042.jpg`). The toggle switches to these copies for those two gallery items; it does not alter originals.
 - A responsive story timeline, photo lightbox with previous/next controls, reduced-motion support, mobile navigation, and heart-shaped quote ending that leads from a birthday wish to the wife proposal and glowing ring reveal.
-- The birthday wish and proposal message are editable in place, save on the current device, and can be restored to the original wording. A slim, angled illustrated finger with a ring follows the pointer.
+- The birthday wish and proposal message are fixed keepsake text, centered above the birthday surprise and acceptance buttons. Tapping either button sends a small flutter of butterflies; accepting still opens the glowing ring reveal. A slim, angled illustrated finger with a ring follows the pointer.
 
 The original photos and PDF in the user's source folder were left untouched. No extra videos or invented photos were added. Google Fonts improve typography when online; system fonts are used offline.

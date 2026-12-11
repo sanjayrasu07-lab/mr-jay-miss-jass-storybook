@@ -158,32 +158,31 @@ const birthdayNote = document.querySelector("#birthday-note");
 const proposal = document.querySelector("#proposal");
 const ringReveal = document.querySelector("#ring-reveal");
 
-document.querySelectorAll(".message-editor[data-save-key]").forEach(editor => {
-  const status = document.querySelector(`#${editor.getAttribute("aria-describedby")}`);
-  try {
-    const savedText = localStorage.getItem(editor.dataset.saveKey);
-    if (savedText !== null) editor.value = savedText;
-  } catch {
-    if (status) status.textContent = "Editing works for this visit.";
-  }
-  editor.addEventListener("input", () => {
-    try {
-      localStorage.setItem(editor.dataset.saveKey, editor.value);
-      if (status) status.textContent = "Saved on this device.";
-    } catch {
-      if (status) status.textContent = "Editing works for this visit.";
-    }
+function releaseButterflies(button) {
+  if (reducedMotion || !button) return;
+  const rect = button.getBoundingClientRect();
+  const inRingDialog = ringReveal.open;
+  const hostRect = inRingDialog ? ringReveal.getBoundingClientRect() : {left: 0, top: 0};
+  const paths = [[-108,-118,-22],[-72,-188,17],[-34,-132,-12],[18,-210,20],[57,-146,-18],[105,-178,14]];
+  paths.forEach(([flyX, flyY, turn], index) => {
+    const butterfly = document.createElement("span");
+    butterfly.className = "button-butterfly";
+    butterfly.textContent = "🦋";
+    butterfly.setAttribute("aria-hidden", "true");
+    butterfly.style.position = inRingDialog ? "absolute" : "fixed";
+    butterfly.style.left = `${rect.left - hostRect.left + rect.width / 2 + (index - 2.5) * 12}px`;
+    butterfly.style.top = `${rect.top - hostRect.top + rect.height / 2}px`;
+    butterfly.style.setProperty("--fly-x", `${flyX}px`);
+    butterfly.style.setProperty("--fly-y", `${flyY}px`);
+    butterfly.style.setProperty("--flight-turn", `${turn}deg`);
+    butterfly.style.setProperty("--flight-delay", `${index * 55}ms`);
+    (inRingDialog ? ringReveal : document.body).appendChild(butterfly);
+    setTimeout(() => butterfly.remove(), 2000);
   });
-});
+}
 
-document.querySelectorAll("[data-reset-edit]").forEach(button => button.addEventListener("click", () => {
-  const editor = document.getElementById(button.dataset.resetEdit);
-  if (!editor) return;
-  editor.value = editor.defaultValue;
-  editor.dispatchEvent(new Event("input", {bubbles: true}));
-}));
-
-document.querySelector("#open-proposal").addEventListener("click", () => {
+document.querySelector("#open-proposal").addEventListener("click", event => {
+  releaseButterflies(event.currentTarget);
   birthdayNote.hidden = true;
   proposal.hidden = false;
   proposal.classList.add("visible");
@@ -191,9 +190,10 @@ document.querySelector("#open-proposal").addEventListener("click", () => {
   proposal.querySelector("h2").focus({preventScroll: true});
 });
 
-function celebrateAcceptance() {
+function celebrateAcceptance(event) {
   document.querySelectorAll("[data-accept]").forEach(button => { button.disabled = true; });
   ringReveal.showModal();
+  releaseButterflies(event.currentTarget);
   if (reducedMotion) return;
   for (let i = 0; i < 24; i++) {
     const heart = document.createElement("span");
