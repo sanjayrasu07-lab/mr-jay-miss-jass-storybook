@@ -17,6 +17,20 @@ function imageSource(item, enhanced = false) {
   return item.src;
 }
 
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function captionFor(item) {
+  try {
+    return localStorage.getItem(`mr-jay-photo-caption:${item.id}`) ?? item.caption;
+  } catch {
+    return item.caption;
+  }
+}
+
 function matchesFilter(item) {
   if (activeFilter === "all") return !item.silly;
   if (activeFilter === "us") return item.section === "us" && !item.silly;
@@ -26,10 +40,11 @@ function matchesFilter(item) {
 }
 
 function cardMarkup(item, index) {
-  const caption = item.caption;
-  return `<figure class="photo-card" tabindex="0" role="button" data-index="${index}" aria-label="Open photo ${index + 1}: ${caption}">
+  const caption = escapeHTML(captionFor(item));
+  const id = escapeHTML(item.id);
+  return `<figure class="photo-card" tabindex="0" role="group" data-index="${index}" aria-label="Photo ${index + 1}">
     <img src="${imageSource(item, enhancementSwitch.checked)}" alt="${caption}, from the shared photo collection" loading="${index < 6 ? "eager" : "lazy"}">
-    <figcaption><span class="photo-caption">${caption}</span><span class="photo-number">${String(index + 1).padStart(2,"0")} / ${memories.length}</span></figcaption>
+    <figcaption><textarea class="photo-caption-editor" rows="2" data-photo-id="${id}" aria-label="Edit caption for photo ${index + 1}" spellcheck="false">${caption}</textarea><span class="photo-number">${String(index + 1).padStart(2,"0")} / ${memories.length}</span></figcaption>
   </figure>`;
 }
 
@@ -58,22 +73,47 @@ function showPhoto(index) {
   currentImage = (index + lightboxItems.length) % lightboxItems.length;
   const item = lightboxItems[currentImage];
   lightboxImage.src = imageSource(item, enhancementSwitch.checked);
-  lightboxImage.alt = item.caption;
-  document.querySelector("#lightbox-caption").textContent = item.caption;
+  lightboxImage.alt = captionFor(item);
+  document.querySelector("#lightbox-caption").textContent = captionFor(item);
   document.querySelector("#lightbox-position").textContent = `${currentImage + 1} of ${lightboxItems.length}`;
 }
 function openFromCard(event) {
+  if (event.target.closest(".photo-caption-editor")) return;
   const card = event.target.closest(".photo-card");
   if (!card) return;
   showPhoto(Number(card.dataset.index));
   lightbox.showModal();
 }
 usGrid.addEventListener("click", openFromCard);
+usGrid.addEventListener("input", event => {
+  const editor = event.target.closest(".photo-caption-editor");
+  if (!editor) return;
+  const item = memories.find(memory => memory.id === editor.dataset.photoId);
+  if (!item) return;
+  const status = document.querySelector("#caption-save-status");
+  try {
+    localStorage.setItem(`mr-jay-photo-caption:${item.id}`, editor.value);
+    editor.classList.remove("save-error");
+    status.textContent = "Caption saved on this device.";
+  } catch {
+    editor.classList.add("save-error");
+    status.textContent = "Could not save this caption in this browser.";
+  }
+  const card = editor.closest(".photo-card");
+  const image = card?.querySelector("img");
+  if (image) image.alt = `${editor.value}, from the shared photo collection`;
+  if (lightbox.open && lightboxItems[currentImage] === item) showPhoto(currentImage);
+});
 usGrid.addEventListener("keydown", event => {
-  if (event.target.closest(".photo-card") && (event.key === "Enter" || event.key === " ")) {
+  if (!event.target.closest(".photo-caption-editor") && event.target.closest(".photo-card") && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();
     openFromCard(event);
   }
+});
+window.addEventListener("storage", event => {
+  if (!event.key?.startsWith("mr-jay-photo-caption:")) return;
+  renderGallery();
+  if (lightbox.open && lightboxItems[currentImage]) showPhoto(currentImage);
 });
 document.querySelector("#lightbox-prev").addEventListener("click", () => showPhoto(currentImage - 1));
 document.querySelector("#lightbox-next").addEventListener("click", () => showPhoto(currentImage + 1));

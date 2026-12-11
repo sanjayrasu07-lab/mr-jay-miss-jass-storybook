@@ -54,6 +54,16 @@
 @media(max-width:760px){.gallery-section>.photo-grid{columns:3;column-gap:12px}}
 @media(max-width:540px){.gallery-section>.photo-grid{columns:2;column-gap:10px}.gallery-section>.photo-grid .photo-card{padding:5px 5px 9px;margin-bottom:10px}}
 
+/* Each photo caption stays editable and is saved by the visitor's browser. */
+.gallery-section>.photo-grid .photo-card figcaption{align-items:flex-start}
+.photo-caption-editor{display:block;flex:1 1 auto;min-width:0;min-height:43px;resize:vertical;border:1px solid #ead9e1;border-radius:7px;background:#fffafc;padding:6px 8px;color:#725b69;font:20px/1.08 var(--script);text-align:left;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.photo-caption-editor:hover{border-color:#d9bdca;background:#fff}
+.photo-caption-editor:focus{border-color:var(--rose);background:#fff;box-shadow:0 0 0 3px rgba(200,108,131,.14)}
+.photo-caption-editor.save-error{border-color:#b84b5c;background:#fff4f4}
+.gallery-section>.photo-grid .photo-number{flex:0 0 auto;padding-top:9px}
+.gallery-footnote{min-height:1.7em}
+@media(max-width:600px){.photo-caption-editor{min-height:46px;padding:6px;font-size:18px}.gallery-section>.photo-grid .photo-number{font-size:7px;padding-top:8px}}
+
 /* Three shared video memories in a responsive scrapbook reel. */
 .video-intro{max-width:760px;margin:0 auto;padding:30px 36px;text-align:center;background:linear-gradient(120deg,#f7eee8,#f2edf7);border-radius:22px;border:1px solid #f0e1e7}
 .video-intro .video-copy>p:not(.eyebrow){max-width:520px;margin:14px auto}
